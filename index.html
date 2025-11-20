@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FunLand Toys - The happiest place for kids!">
+    <title>FunLand Toys | Magical World of Play</title>
+    <style>
+        /* =========================================
+           1. CSS VARIABLES & THEMES
+           ========================================= */
+        :root {
+            /* Core Layout */
+            --header-height: 70px;
+            --border-radius: 20px;
+            --shadow-soft: 0 10px 30px rgba(0,0,0,0.1);
+            --shadow-3d: 0 15px 35px rgba(0,0,0,0.2), 0 5px 15px rgba(0,0,0,0.1);
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-heading: 'Comic Sans MS', 'Chalkboard SE', sans-serif; /* Fun fonts for kids */
+            
+            /* Animation Speeds */
+            --trans-speed: 0.4s;
+            --bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+            /* Default Theme (Candy) */
+            --c-primary: #FF6B6B;
+            --c-secondary: #4ECDC4;
+            --c-accent: #FFE66D;
+            --c-bg: #F7F9FC;
+            --c-card: #FFFFFF;
+            --c-text: #2D3436;
+        }
+
+        /* Themes */
+        body[data-theme="ocean"] { --c-primary: #0984e3; --c-secondary: #74b9ff; --c-accent: #55efc4; --c-bg: #dfe6e9; }
+        body[data-theme="forest"] { --c-primary: #00b894; --c-secondary: #55efc4; --c-accent: #fdcb6e; --c-bg: #f1f2f6; }
+        body[data-theme="royal"] { --c-primary: #6c5ce7; --c-secondary: #a29bfe; --c-accent: #e17055; --c-bg: #dfe6e9; }
+        body[data-theme="sunset"] { --c-primary: #d63031; --c-secondary: #ff7675; --c-accent: #fab1a0; --c-bg: #fff0f0; }
+
+        /* Modes */
+        body[data-mode="dark"] { 
+            --c-bg: #2d3436; 
+            --c-card: #353b48; 
+            --c-text: #dfe6e9; 
+            --shadow-soft: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        body[data-mode="light"] { --c-bg: #ffffff; }
+
+        /* =========================================
+           2. GLOBAL STYLES
+           ========================================= */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-main);
+            background-color: var(--c-bg);
+            color: var(--c-text);
+            transition: background-color 0.5s ease, color 0.5s ease;
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3 { font-family: var(--font-heading); letter-spacing: 1px; }
+        button { cursor: pointer; border: none; font-family: inherit; outline: none; }
+        a { text-decoration: none; color: inherit; }
+        
+        /* Utilities */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .section { padding: 80px 0; }
+        .btn-3d {
+            background: var(--c-primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            transform-style: preserve-3d;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 5px 0 darken(var(--c-primary), 20%), 0 10px 10px rgba(0,0,0,0.1);
+        }
+        .btn-3d:active { transform: translateY(5px); box-shadow: 0 0 0 transparent; }
+        .btn-3d:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+        /* =========================================
+           3. HEADER & NAV
+           ========================================= */
+        header {
+            position: sticky; top: 0; z-index: 1000;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            height: var(--header-height);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        body[data-mode="dark"] header { background: rgba(45, 52, 54, 0.9); }
+
+        .nav-wrapper {
+            display: flex; justify-content: space-between; align-items: center; height: 100%;
+        }
+        .logo { font-size: 1.8rem; font-weight: 800; color: var(--c-primary); display: flex; align-items: center; gap: 10px; }
+        .logo span { color: var(--c-secondary); }
+        
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { font-weight: 600; position: relative; padding: 5px 0; transition: color 0.3s; }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 3px;
+            background: var(--c-accent); transition: width 0.3s var(--bounce); border-radius: 5px;
+        }
+        .nav-links a:hover { color: var(--c-primary); }
+        .nav-links a:hover::after { width: 100%; }
+
+        .hamburger { display: none; font-size: 1.5rem; color: var(--c-primary); }
+
+        /* =========================================
+           4. HERO CAROUSEL & TICKER
+           ========================================= */
+        #home { position: relative; padding: 0; overflow: hidden; height: 85vh; min-height: 600px; }
+        
+        .carousel { width: 100%; height: 100%; position: relative; perspective: 1000px; }
+        .carousel-track { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; }
+        
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0; transition: opacity 0.8s ease, transform 0.8s ease;
+            display: flex; align-items: center; justify-content: center;
+            background-size: cover; background-position: center;
+            transform: scale(0.9) translateZ(-100px); /* 3D Depth start */
+        }
+        .slide.active { opacity: 1; transform: scale(1) translateZ(0); z-index: 2; }
+        
+        /* AI Image Overlay Simulation */
+        .slide-bg { position: absolute; width: 100%; height: 100%; z-index: 1; }
+        .slide-content {
+            position: relative; z-index: 10; text-align: center; max-width: 800px;
+            background: rgba(255,255,255,0.85); padding: 40px; border-radius: 30px;
+            box-shadow: var(--shadow-3d);
+            transform: translateY(50px); opacity: 0; transition: 0.8s 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        body[data-mode="dark"] .slide-content { background: rgba(0,0,0,0.7); }
+        
+        .slide.active .slide-content { transform: translateY(0); opacity: 1; }
+        .slide h2 { font-size: 3.5rem; color: var(--c-primary); margin-bottom: 10px; text-shadow: 2px 2px 0px var(--c-accent); }
+        .slide p { font-size: 1.5rem; margin-bottom: 20px; color: var(--c-text); }
+
+        .carousel-controls { position: absolute; bottom: 80px; width: 100%; display: flex; justify-content: center; gap: 15px; z-index: 20; }
+        .dot { width: 15px; height: 15px; background: rgba(0,0,0,0.2); border-radius: 50%; cursor: pointer; transition: 0.3s; }
+        .dot.active { background: var(--c-primary); transform: scale(1.3); }
+        
+        .nav-arrow {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: white; width: 50px; height: 50px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 1.5rem; box-shadow: var(--shadow-soft); z-index: 20;
+            color: var(--c-primary); transition: 0.3s;
+        }
+        .nav-arrow:hover { background: var(--c-primary); color: white; }
+        .prev { left: 20px; } .next { right: 20px; }
+
+        /* Ticker */
+        .ticker-wrap {
+            position: absolute; bottom: 0; width: 100%; background: var(--c-secondary); color: white;
+            overflow: hidden; height: 40px; display: flex; align-items: center; z-index: 30;
+        }
+        .ticker { white-space: nowrap; animation: ticker 20s linear infinite; padding-left: 100%; display: inline-block; font-weight: bold; letter-spacing: 2px;}
+        @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+
+        /* =========================================
+           5. KIDS STORE (HORIZONTAL SCROLL)
+           ========================================= */
+        #store { background: var(--c-bg); position: relative; }
+        .store-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        
+        .scroll-container {
+            display: flex; gap: 30px; overflow-x: auto; padding: 20px 10px 60px 10px;
+            scroll-snap-type: x mandatory; scroll-behavior: smooth;
+            /* Hide Scrollbar */
+            scrollbar-width: none; -ms-overflow-style: none;
+        }
+        .scroll-container::-webkit-scrollbar { display: none; }
+
+        .toy-card {
+            flex: 0 0 300px; background: var(--c-card); border-radius: var(--border-radius);
+            overflow: hidden; scroll-snap-align: center;
+            box-shadow: var(--shadow-soft); transition: transform 0.3s var(--bounce), box-shadow 0.3s;
+            position: relative; border: 2px solid transparent;
+        }
+        .toy-card:hover {
+            transform: translateY(-15px) rotateY(5deg);
+            box-shadow: var(--shadow-3d); border-color: var(--c-accent);
+        }
+
+        .card-img { height: 250px; background: #f0f0f0; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .card-img img { max-width: 100%; max-height: 100%; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.2)); transition: 0.3s; }
+        .toy-card:hover .card-img img { transform: scale(1.1); }
+
+        .card-body { padding: 20px; }
+        .rating { color: #FFD700; margin-bottom: 5px; }
+        .price { font-size: 1.3rem; font-weight: bold; color: var(--c-primary); float: right; }
+        .age-badge { background: var(--c-secondary); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem; }
+        
+        .store-controls { display: flex; gap: 10px; justify-content: center; margin-top: -20px; }
+
+        /* =========================================
+           6. MODAL & CHECKOUT
+           ========================================= */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 2000;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+        .modal {
+            background: var(--c-card); width: 90%; max-width: 800px;
+            border-radius: 30px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr;
+            transform: scale(0.8) rotateX(10deg); transition: 0.4s var(--bounce);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+        .modal-overlay.open .modal { transform: scale(1) rotateX(0deg); }
+
+        .modal-left { background: var(--c-bg); display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .modal-right { padding: 40px; position: relative; }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 2rem; cursor: pointer; color: var(--c-text); }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 10px; border: 2px solid rgba(0,0,0,0.1);
+            border-radius: 10px; font-family: inherit; background: var(--c-bg); color: var(--c-text);
+            transition: 0.3s;
+        }
+        .form-group input:focus { border-color: var(--c-primary); outline: none; }
+
+        /* =========================================
+           7. ABOUT & CONTACT
+           ========================================= */
+        #about { background: var(--c-secondary); color: white; text-align: center; }
+        #about p { max-width: 700px; margin: 20px auto; font-size: 1.2rem; line-height: 1.6; }
+        .team-img { max-width: 600px; width: 100%; margin: 20px auto; border-radius: 20px; box-shadow: var(--shadow-3d); }
+
+        #contact { background: var(--c-bg); }
+        .contact-wrapper { max-width: 600px; margin: 0 auto; background: var(--c-card); padding: 40px; border-radius: 20px; box-shadow: var(--shadow-soft); }
+
+        /* =========================================
+           8. FLOATING UI (THEME SWITCHER)
+           ========================================= */
+        .fab {
+            position: fixed; bottom: 30px; right: 30px;
+            width: 60px; height: 60px; background: var(--c-primary); color: white;
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            box-shadow: var(--shadow-3d); cursor: pointer; z-index: 1500;
+            transition: 0.3s var(--bounce); font-size: 1.5rem;
+        }
+        .fab:hover { transform: scale(1.1) rotate(90deg); }
+
+        .theme-panel {
+            position: fixed; bottom: 100px; right: 30px;
+            background: var(--c-card); padding: 20px; border-radius: 20px;
+            box-shadow: var(--shadow-3d); z-index: 1499;
+            width: 250px; transform: translateX(150%) scale(0.8); transition: 0.4s var(--bounce);
+            opacity: 0; border: 2px solid var(--c-primary);
+        }
+        .theme-panel.active { transform: translateX(0) scale(1); opacity: 1; }
+        
+        .color-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 10px; }
+        .color-swatch { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid rgba(0,0,0,0.1); }
+        .mode-select { display: flex; gap: 5px; margin-top: 15px; }
+        .mode-btn { flex: 1; padding: 5px; font-size: 0.8rem; border-radius: 5px; background: var(--c-bg); color: var(--c-text); }
+
+        /* =========================================
+           9. RESPONSIVE
+           ========================================= */
+        @media (max-width: 768px) {
+            .nav-links { 
+                position: fixed; top: 70px; right: -100%; width: 70%; height: 100vh;
+                background: var(--c-card); flex-direction: column; padding: 40px;
+                transition: 0.3s; box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            }
+            .nav-links.active { right: 0; }
+            .hamburger { display: block; }
+            .slide h2 { font-size: 2rem; }
+            .modal { grid-template-columns: 1fr; width: 95%; height: 90vh; overflow-y: auto; }
+            .modal-left { height: 200px; }
+        }
+    </style>
+</head>
+<body data-theme="candy" data-mode="normal">
+
+    <!-- NAVIGATION -->
+    <header>
+        <div class="container nav-wrapper">
+            <a href="#" class="logo">
+                <!-- SVG Logo -->
+                <svg width="40" height="40" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="var(--c-primary)" />
+                    <circle cx="35" cy="35" r="10" fill="white" />
+                    <circle cx="65" cy="35" r="10" fill="white" />
+                    <path d="M 30 65 Q 50 85 70 65" stroke="white" stroke-width="5" fill="none" />
+                </svg>
+                <span>FunLand</span>
+            </a>
+            <nav class="nav-links" id="nav-links">
+                <a href="#home" onclick="toggleMenu()">Home</a>
+                <a href="#store" onclick="toggleMenu()">Kids Store</a>
+                <a href="#about" onclick="toggleMenu()">About Us</a>
+                <a href="#contact" onclick="toggleMenu()">Contact</a>
+            </nav>
+            <button class="hamburger" onclick="toggleMenu()" aria-label="Toggle Menu">☰</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- HERO SECTION -->
+        <section id="home">
+            <div class="carousel" id="carousel">
+                <div class="carousel-track" id="carousel-track">
+                    <!-- Slides injected by JS -->
+                </div>
+                <div class="carousel-controls">
+                    <!-- Dots injected by JS -->
+                </div>
+                <button class="nav-arrow prev" onclick="prevSlide()" aria-label="Previous Slide">❮</button>
+                <button class="nav-arrow next" onclick="nextSlide()" aria-label="Next Slide">❯</button>
+            </div>
+            
+            <div class="ticker-wrap">
+                <div class="ticker">
+                    ★ FREE Shipping on orders over $50 ★ New Arrivals: Space Explorers Kit ★ 20% OFF Summer Collection ★ Join the Fun Club today! ★
+                </div>
+            </div>
+        </section>
+
+        <!-- STORE SECTION -->
+        <section id="store" class="section">
+            <div class="container">
+                <div class="store-header">
+                    <h2>🧸 Popular Toys</h2>
+                    <div class="store-controls">
+                        <button class="btn-3d" onclick="scrollStore(-1)" style="border-radius: 50%; padding: 10px 15px;">←</button>
+                        <button class="btn-3d" onclick="scrollStore(1)" style="border-radius: 50%; padding: 10px 15px;">→</button>
+                    </div>
+                </div>
+                
+                <div class="scroll-container" id="scroll-container">
+                    <!-- Cards injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section id="about" class="section">
+            <div class="container">
+                <h2>✨ About FunLand</h2>
+                <p>We believe in the power of imagination! Established in 2025, FunLand Toys has been sparking joy and creativity in children across the globe. Our mission is to provide safe, educational, and magical play experiences.</p>
+                <div class="team-img">
+                     <!-- Abstract Team SVG -->
+                     <svg viewBox="0 0 600 300" width="100%" height="100%" style="background: white; border-radius: 20px;">
+                        <rect width="600" height="300" fill="#f0f0f0" rx="20"/>
+                        <!-- People Blobs -->
+                        <circle cx="150" cy="150" r="50" fill="var(--c-primary)"/>
+                        <circle cx="300" cy="120" r="60" fill="var(--c-secondary)"/>
+                        <circle cx="450" cy="160" r="50" fill="var(--c-accent)"/>
+                        <path d="M 100 220 Q 150 280 200 220" stroke="#333" stroke-width="5" fill="none"/>
+                        <path d="M 250 200 Q 300 260 350 200" stroke="#333" stroke-width="5" fill="none"/>
+                        <path d="M 400 230 Q 450 290 500 230" stroke="#333" stroke-width="5" fill="none"/>
+                        <text x="300" y="280" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#555">The Dream Team</text>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="section">
+            <div class="container contact-wrapper">
+                <h2 style="text-align: center; margin-bottom: 20px;">📬 Get in Touch</h2>
+                <form id="contact-form" onsubmit="handleContact(event)">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" required placeholder="Your Name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" required placeholder="parent@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <input type="text" required placeholder="Order Inquiry">
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea rows="4" required placeholder="How can we help?"></textarea>
+                    </div>
+                    <button type="submit" class="btn-3d" style="width: 100%;">Send Message</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container section" style="text-align: center; opacity: 0.7;">
+            <p>&copy; 2025 FunLand Toys. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- FLOATING UI -->
+    <div class="fab" onclick="toggleThemePanel()" aria-label="Theme Settings">🎨</div>
+    <div class="theme-panel" id="theme-panel">
+        <h4>Color Theme</h4>
+        <div class="color-grid">
+            <div class="color-swatch" style="background:#FF6B6B" onclick="setTheme('candy')"></div>
+            <div class="color-swatch" style="background:#0984e3" onclick="setTheme('ocean')"></div>
+            <div class="color-swatch" style="background:#00b894" onclick="setTheme('forest')"></div>
+            <div class="color-swatch" style="background:#6c5ce7" onclick="setTheme('royal')"></div>
+            <div class="color-swatch" style="background:#d63031" onclick="setTheme('sunset')"></div>
+        </div>
+        <h4 style="margin-top: 15px;">Display Mode</h4>
+        <div class="mode-select">
+            <button class="mode-btn" onclick="setMode('light')">Light</button>
+            <button class="mode-btn" onclick="setMode('normal')">Auto</button>
+            <button class="mode-btn" onclick="setMode('dark')">Dark</button>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" id="modal" onclick="event.stopPropagation()">
+            <div class="close-modal" onclick="closeModalForce()">×</div>
+            <div class="modal-left" id="modal-img-container">
+                <!-- Image injected -->
+            </div>
+            <div class="modal-right">
+                <h2 id="modal-title">Toy Name</h2>
+                <p id="modal-price" style="font-size: 1.5rem; color: var(--c-primary); font-weight: bold;">$00.00</p>
+                <p id="modal-desc" style="margin: 15px 0;">Description goes here.</p>
+                
+                <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.1); margin: 20px 0;">
+                
+                <form id="checkout-form" onsubmit="handleCheckout(event)">
+                    <h3>🚀 Rapid Checkout</h3>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" required id="checkout-name">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" value="1" min="1" max="10" required>
+                    </div>
+                    <button type="submit" class="btn-3d" style="width: 100%">Confirm Purchase</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================
+           DATA & ASSETS (SVG GENERATION)
+           ========================================= */
+        
+        // Helper to create colored SVG data URIs
+        const svgBg = (c1, c2, pattern) => `data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='${encodeURIComponent(c1)}'/%3E%3Cstop offset='100%25' stop-color='${encodeURIComponent(c2)}'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23g)'/%3E${pattern}%3C/svg%3E`;
+
+        // Carousel Data
+        const slidesData = [
+            {
+                title: "Magical Adventures",
+                desc: "Explore worlds beyond imagination with our fantasy playsets.",
+                bg: svgBg('#FF9A9E', '#FECFEF', "%3Ccircle cx='50' cy='50' r='20' fill='rgba(255,255,255,0.2)'/%3E%3Ccircle cx='800' cy='200' r='100' fill='rgba(255,255,255,0.2)'/%3E")
+            },
+            {
+                title: "Build & Learn",
+                desc: "STEM toys that sharpen minds and build bright futures.",
+                bg: svgBg('#a18cd1', '#fbc2eb', "%3Crect x='100' y='100' width='200' height='200' transform='rotate(45)' fill='rgba(255,255,255,0.1)'/%3E")
+            },
+            {
+                title: "Outdoor Fun",
+                desc: "Get active with durable toys designed for the great outdoors.",
+                bg: svgBg('#84fab0', '#8fd3f4', "%3Cpath d='M0 300 Q 400 100 800 300 T 1600 300' stroke='rgba(255,255,255,0.3)' fill='none' stroke-width='20'/%3E")
+            }
+        ];
+
+        // Toy Data (Images are simplified SVG strings)
+        const toysData = [
+            { id: 1, name: "Robo-Buddy 3000", price: 49.99, rating: "★★★★★", age: "5+", desc: "A programmable robot friend that dances and sings.", img: `<svg viewBox='0 0 100 100'><rect x='30' y='30' width='40' height='40' fill='%2374b9ff' rx='5'/><circle cx='40' cy='45' r='5' fill='white'/><circle cx='60' cy='45' r='5' fill='white'/><rect x='40' y='60' width='20' height='5' fill='white'/><rect x='20' y='40' width='10' height='30' fill='%230984e3' rx='5'/><rect x='70' y='40' width='10' height='30' fill='%230984e3' rx='5'/></svg>` },
+            { id: 2, name: "Cuddly Bear", price: 19.99, rating: "★★★★☆", age: "0+", desc: "Super soft hypoallergenic plush bear.", img: `<svg viewBox='0 0 100 100'><circle cx='30' cy='30' r='15' fill='%23e17055'/><circle cx='70' cy='30' r='15' fill='%23e17055'/><circle cx='50' cy='50' r='35' fill='%23d63031'/><circle cx='40' cy='45' r='5' fill='white'/><circle cx='60' cy='45' r='5' fill='white'/><circle cx='50' cy='60' r='10' fill='%23fab1a0'/></svg>` },
+            { id: 3, name: "Speed Racer", price: 24.99, rating: "★★★★★", age: "3+", desc: "Friction powered race car with flashing lights.", img: `<svg viewBox='0 0 100 100'><path d='M20 60 L80 60 L70 40 L30 40 Z' fill='%23d63031'/><circle cx='30' cy='60' r='10' fill='black'/><circle cx='70' cy='60' r='10' fill='black'/></svg>` },
+            { id: 4, name: "Space Rocket", price: 39.99, rating: "★★★★☆", age: "6+", desc: "Launch into adventure with this modular rocket.", img: `<svg viewBox='0 0 100 100'><path d='M50 10 L30 50 L70 50 Z' fill='%23ffeaa7'/><rect x='35' y='50' width='30' height='40' fill='%23dfe6e9'/><circle cx='50' cy='65' r='10' fill='%2374b9ff'/></svg>` },
+            { id: 5, name: "Mega Blocks", price: 29.99, rating: "★★★★★", age: "2+", desc: "100 piece colorful building block set.", img: `<svg viewBox='0 0 100 100'><rect x='20' y='50' width='30' height='30' fill='%2300b894'/><rect x='55' y='40' width='30' height='40' fill='%23fdcb6e'/><rect x='35' y='20' width='30' height='30' fill='%23e17055'/></svg>` },
+            { id: 6, name: "Princess Doll", price: 15.99, rating: "★★★★☆", age: "4+", desc: "Includes 3 outfits and accessories.", img: `<svg viewBox='0 0 100 100'><circle cx='50' cy='30' r='15' fill='%23fab1a0'/><path d='M50 45 L20 90 L80 90 Z' fill='%23fd79a8'/></svg>` },
+            { id: 7, name: "Dino Park", price: 34.99, rating: "★★★★★", age: "4+", desc: "Realistic dinosaur figures with play mat.", img: `<svg viewBox='0 0 100 100'><path d='M20 80 Q 30 20 80 30 Q 60 60 80 80 Z' fill='%2300b894'/><circle cx='70' cy='35' r='3' fill='white'/></svg>` },
+            { id: 8, name: "Art Kit", price: 22.50, rating: "★★★★★", age: "5+", desc: "Paints, brushes, and canvas for young artists.", img: `<svg viewBox='0 0 100 100'><rect x='20' y='20' width='60' height='50' fill='white' stroke='black' stroke-width='2'/><path d='M30 80 L40 40 L50 80' fill='%23e17055'/></svg>` }
+        ];
+
+        /* =========================================
+           LOGIC: CAROUSEL
+           ========================================= */
+        let curSlide = 0;
+        const track = document.getElementById('carousel-track');
+        const dotsContainer = document.querySelector('.carousel-controls');
+        let autoPlay;
+
+        function initCarousel() {
+            // Build Slides
+            track.innerHTML = slidesData.map((s, i) => `
+                <div class="slide ${i === 0 ? 'active' : ''}" style="background-image: url('${s.bg}')">
+                    <div class="slide-bg"></div>
+                    <div class="slide-content">
+                        <h2>${s.title}</h2>
+                        <p>${s.desc}</p>
+                        <button class="btn-3d" onclick="location.href='#store'">Shop Now</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Build Dots
+            dotsContainer.innerHTML = slidesData.map((_, i) => `
+                <div class="dot ${i === 0 ? 'active' : ''}" onclick="goToSlide(${i})"></div>
+            `).join('');
+
+            startAutoPlay();
+        }
+
+        function updateSlide() {
+            const slides = document.querySelectorAll('.slide');
+            const dots = document.querySelectorAll('.dot');
+            
+            slides.forEach((s, i) => {
+                s.classList.remove('active');
+                dots[i].classList.remove('active');
+                if(i === curSlide) {
+                    s.classList.add('active');
+                    dots[i].classList.add('active');
+                }
+            });
+        }
+
+        function nextSlide() {
+            curSlide = (curSlide + 1) % slidesData.length;
+            updateSlide();
+            resetAutoPlay();
+        }
+
+        function prevSlide() {
+            curSlide = (curSlide - 1 + slidesData.length) % slidesData.length;
+            updateSlide();
+            resetAutoPlay();
+        }
+
+        function goToSlide(index) {
+            curSlide = index;
+            updateSlide();
+            resetAutoPlay();
+        }
+
+        function startAutoPlay() { autoPlay = setInterval(nextSlide, 5000); }
+        function resetAutoPlay() { clearInterval(autoPlay); startAutoPlay(); }
+
+        // Swipe Support
+        let touchStartX = 0;
+        document.getElementById('carousel').addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX);
+        document.getElementById('carousel').addEventListener('touchend', e => {
+            if (e.changedTouches[0].screenX < touchStartX - 50) nextSlide();
+            if (e.changedTouches[0].screenX > touchStartX + 50) prevSlide();
+        });
+        
+        // Keyboard
+        document.addEventListener('keydown', e => {
+            if(e.key === 'ArrowLeft') prevSlide();
+            if(e.key === 'ArrowRight') nextSlide();
+        });
+
+        /* =========================================
+           LOGIC: STORE
+           ========================================= */
+        const storeContainer = document.getElementById('scroll-container');
+
+        function initStore() {
+            storeContainer.innerHTML = toysData.map(toy => `
+                <div class="toy-card">
+                    <div class="card-img">${toy.img}</div>
+                    <div class="card-body">
+                        <div class="rating">${toy.rating} <span class="age-badge">${toy.age}</span></div>
+                        <h3>${toy.name}</h3>
+                        <p style="font-size: 0.9rem; color: #666; margin: 5px 0; height: 40px; overflow:hidden;">${toy.desc}</p>
+                        <div style="margin-top: 10px;">
+                            <span class="price">$${toy.price}</span>
+                            <button class="btn-3d" style="padding: 8px 15px; font-size: 0.9rem; float:right;" onclick="openModal(${toy.id})">Buy</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function scrollStore(dir) {
+            storeContainer.scrollBy({ left: dir * 320, behavior: 'smooth' });
+        }
+
+        /* =========================================
+           LOGIC: MODAL & FORM
+           ========================================= */
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modal = document.getElementById('modal');
+
+        function openModal(id) {
+            const toy = toysData.find(t => t.id === id);
+            document.getElementById('modal-title').textContent = toy.name;
+            document.getElementById('modal-price').textContent = `$${toy.price}`;
+            document.getElementById('modal-desc').textContent = toy.desc;
+            document.getElementById('modal-img-container').innerHTML = toy.img.replace('viewBox', 'width="200" height="200" viewBox');
+            
+            modalOverlay.classList.add('open');
+            
+            // Focus trap logic could go here
+            document.getElementById('checkout-name').focus();
+        }
+
+        function closeModal(e) {
+            if (e.target === modalOverlay) closeModalForce();
+        }
+
+        function closeModalForce() {
+            modalOverlay.classList.remove('open');
+        }
+
+        function handleCheckout(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const oldText = btn.innerText;
+            btn.innerText = "🎉 Order Placed!";
+            btn.style.background = "#00b894";
+            setTimeout(() => {
+                closeModalForce();
+                btn.innerText = oldText;
+                btn.style.background = "";
+                e.target.reset();
+            }, 1500);
+        }
+        
+        function handleContact(e) {
+            e.preventDefault();
+            alert("Message sent! We will get back to you soon.");
+            e.target.reset();
+        }
+
+        /* =========================================
+           LOGIC: THEME & UTILS
+           ========================================= */
+        function toggleMenu() {
+            document.getElementById('nav-links').classList.toggle('active');
+        }
+
+        function toggleThemePanel() {
+            document.getElementById('theme-panel').classList.toggle('active');
+        }
+
+        function setTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+
+        function setMode(mode) {
+            document.body.setAttribute('data-mode', mode);
+            localStorage.setItem('mode', mode);
+        }
+
+        // Initialization
+        window.onload = () => {
+            initCarousel();
+            initStore();
+            
+            // Load Saved Preferences
+            const savedTheme = localStorage.getItem('theme');
+            const savedMode = localStorage.getItem('mode');
+            if(savedTheme) document.body.setAttribute('data-theme', savedTheme);
+            if(savedMode) document.body.setAttribute('data-mode', savedMode);
+        };
+
+    </script>
+</body>
+</html>
